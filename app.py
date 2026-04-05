@@ -21,7 +21,6 @@ def preprocess_data(data):
     raw_data.pop('Job Applicant Name')
     raw_data['Age'] = int(raw_data['Age'])
     raw_data['Age_scaled'] = scaler.transform([[ raw_data['Age'] ]])[0][0]
-
     resume_emb = model_bert.encode([raw_data['Resume'].strip()])
     jd_emb = model_bert.encode([raw_data['Job Description'].strip()]) 
     similarity_score = cosine_similarity(resume_emb, jd_emb).diagonal()
@@ -45,7 +44,7 @@ stack = joblib.load('models/stacking_model.pkl')
 
 @app.route('/')
 def home():
-    return render_template('home.html')
+    return render_template('home.html', prediction_text = None, form_data = {})
 
 @app.route('/predict_api', methods = ['POST'])
 def predict_api():
@@ -54,6 +53,15 @@ def predict_api():
     prediction = preprocess_data(data)
     print (prediction)
     return jsonify(prediction)
+
+@app.route('/predict', methods = ['POST'])
+def predict():
+    data = request.form.to_dict()
+    name = data['Job Applicant Name']
+    print(data)
+    prediction = preprocess_data(data)
+    data['Job Applicant Name'] = name
+    return render_template('home.html', prediction_text=f'Predicted suitability: {prediction}', form_data=data)
 
 if __name__ == "__main__":
     app.run(debug=True)
