@@ -18,67 +18,75 @@
                 <h1 class="text-center mb-4 text-primary">🥥 Job Applicant Suitability Predictor</h1>
                 <p class="text-center text-muted mb-5">Fill your information and your target job description</p>
 
-                <!-- Form -->
                 <div class="card">
                     <div class="card-body p-4">
-                        <form action="/predict" method="POST">
-                            
+                        <form id="main-form" action="/predict" method="POST" enctype="multipart/form-data">
+
                             <div class="row">
-                                <!-- Thông tin cá nhân -->
                                 <div class="col-md-6">
                                     <h5 class="mb-3">Candidate Information</h5>
                                     
                                     <div class="mb-3">
                                         <label class="form-label">Job Applicant Name</label>
-                                        <input type="text" name="Job Applicant Name" class="form-control" 
-                                               value="{{ form_data.get('Job Applicant Name', 'CocoNut') }}" placeholder="Applicant Name" required>
+                                        <input type="text" name="Job Applicant Name" id="input_name" class="form-control" 
+                                            value="{{ form_data.get('Job Applicant Name', 'CocoNut') }}" placeholder="Candidate Name" required>
                                     </div>
 
                                     <div class="mb-3">
                                         <label class="form-label">Age</label>
-                                        <input type="number" name="Age" class="form-control" 
-                                               value="{{ form_data.get('Age', '27') }}" min="18" max="70" required>
+                                        <input type="number" name="Age" id="input_age" class="form-control" 
+                                            value="{{ form_data.get('Age', 22) }}" min="18" max="70" required>
                                     </div>
 
                                     <div class="mb-3">
                                         <label class="form-label">Gender</label>
-                                        <select name="Gender" class="form-select">
+                                        <select name="Gender" id="input_gender" class="form-select">
                                             <option value="Male" {{ 'selected' if form_data.get('Gender') == 'Male' else '' }}>Male</option>
-                                            <option value="Female" {{ 'selected' if form_data.get('Gender') == 'Female' else '' }}>Female</option>
+                                            <option value="Female"{{ 'selected' if form_data.get('Gender') == 'Female' else '' }}>Female</option>
                                         </select>
                                     </div>
 
                                     <div class="mb-3">
                                         <label class="form-label">Race</label>
-                                        <input type="text" name="Race" class="form-control" 
-                                               value="{{ form_data.get('Race', 'Mongoloid/Asian') }}" required>
+                                        <input type="text" name="Race" id="input_race" class="form-control" 
+                                        value="{{ form_data.get('Race', 'Mongoloid/Asian') }}"required>
                                     </div>
 
                                     <div class="mb-3">
                                         <label class="form-label">Ethnicity</label>
-                                        <input type="text" name="Ethnicity" class="form-control" 
-                                               value="{{ form_data.get('Ethnicity', 'Vietnamese') }}" required>
+                                        <input type="text" name="Ethnicity" id="input_ethnicity" class="form-control" 
+                                            value="{{ form_data.get('Ethnicity', 'Vietnamese') }}" required>
                                     </div>
 
                                     <div class="mb-3">
                                         <label class="form-label">Job Roles</label>
-                                        <input type="text" name="Job Roles" class="form-control" 
-                                               value="{{ form_data.get('Job Roles', 'Fitness Coach') }}" required>
+                                        <input type="text" name="Job Roles" id="input_job_roles" class="form-control" 
+                                            value="{{ form_data.get('Job Roles', 'Fitness Coach') }}" required>
                                     </div>
                                 </div>
 
-                                <!-- Resume & Job Description -->
                                 <div class="col-md-6">
                                     <h5 class="mb-3">Details</h5>
 
                                     <div class="mb-3">
-                                        <label class="form-label">Your Resume</label>
-                                        <textarea name="Resume" class="form-control" rows="6" required>{{ form_data.get('Resume', '') }}</textarea>
+                                        <label class="form-label">Your Resume (PDF)</label>
+                                        <button type="button" class="btn btn-outline-primary btn-sm" id="upload-pdf-btn">
+                                            📎 Upload PDF Resume
+                                        </button>
+                                        <input type="file" id="resume_pdf" accept=".pdf" style="display: none;">
+                                        <small class="text-muted d-block mt-1" id="upload-status"></small>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Your Resume (Text)</label>
+                                        <textarea name="Resume" id="input_resume" class="form-control" rows="8" required>{{ form_data.get('Resume', '').strip() }}
+                                        </textarea>
                                     </div>
 
                                     <div class="mb-3">
                                         <label class="form-label">Your Target Job Description</label>
-                                        <textarea name="Job Description" class="form-control" rows="6" required>{{ form_data.get('Job Description', '') }}</textarea>
+                                        <textarea name="Job Description" id="input_jd" class="form-control" rows="6" required>{{ form_data.get('Job Description', '').strip() }}
+                                        </textarea>
                                     </div>
                                 </div>
                             </div>
@@ -88,11 +96,10 @@
                                     Predict Suitability
                                 </button>
                             </div>
+
                         </form>
                     </div>
                 </div>
-
-                <!-- Kết quả dự đoán -->
                 {% if prediction_text %}
                 <div class="card mt-4 border-success">
                     <div class="card-body text-center">
@@ -111,5 +118,78 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const uploadBtn = document.getElementById('upload-pdf-btn');
+        const fileInput = document.getElementById('resume_pdf');
+        const statusText = document.getElementById('upload-status');
+
+        // Các id của input để fill dữ liệu
+        const fields = {
+            name: document.getElementById('input_name'),
+            age: document.getElementById('input_age'),
+            gender: document.getElementById('input_gender'),
+            race: document.getElementById('input_race'),
+            ethnicity: document.getElementById('input_ethnicity'),
+            job_roles: document.getElementById('input_job_roles'),
+            resume: document.getElementById('input_resume'),
+            // job_description: không fill vì là target job
+        };
+
+        uploadBtn.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', async function () {
+            if (!this.files.length) return;
+
+            const file = this.files[0];
+            if (file.type !== 'application/pdf') {
+                alert('Vui lòng chọn file PDF!');
+                return;
+            }
+
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = 'Đang xử lý PDF...';
+            statusText.textContent = 'Đang gửi lên server...';
+            statusText.style.color = 'blue';
+
+            const formData = new FormData();
+            formData.append('resume_pdf', file);
+
+            try {
+                const response = await fetch('/extract_resume', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // === FILL DỮ LIỆU TỪ JSON VÀO FORM ===
+                    if (result.data.name) fields.name.value = result.data.name;
+                    if (result.data.age) fields.age.value = result.data.age;
+                    if (result.data.gender) fields.gender.value = result.data.gender;
+                    if (result.data.race) fields.race.value = result.data.race;
+                    if (result.data.ethnicity) fields.ethnicity.value = result.data.ethnicity;
+                    if (result.data.job_roles) fields.job_roles.value = result.data.job_roles;
+                    if (result.data.resume) fields.resume.value = result.data.resume;
+
+                    statusText.textContent = `✓ Đã xử lý thành công: ${file.name}`;
+                    statusText.style.color = 'green';
+                } else {
+                    alert('Lỗi: ' + (result.message || 'Không xác định'));
+                    statusText.textContent = '❌ Xử lý thất bại';
+                    statusText.style.color = 'red';
+                }
+            } catch (error) {
+                console.error(error);
+                alert('Lỗi kết nối với server');
+                statusText.textContent = '❌ Lỗi kết nối';
+                statusText.style.color = 'red';
+            }
+
+            // Reset nút
+            uploadBtn.disabled = false;
+            uploadBtn.innerHTML = '📎 Upload PDF Resume';
+        });
+    </script>
 </body>
 </html>
