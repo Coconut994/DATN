@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Info | Coconut AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        .font-quicksand { font-family: 'Quicksand', sans-serif; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="bg-[#F9FDFB] text-[#1D3139] min-h-screen">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-emerald-50">
+        <nav class="container mx-auto px-6 lg:px-12 py-4 flex items-center justify-between">
+            <a href="{{ url_for('home') }}" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
+                <span class="text-2xl font-bold text-[#00A36C] font-quicksand tracking-tight">
+                    🥥 Coconut <span class="text-slate-700">CV Checker</span>
+                </span>
+            </a>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 lg:px-12 py-10">
+        <form action="/predict" method="POST" id="main-form" class="max-w-5xl mx-auto">
+            <input type="hidden" name="Raw_Resume" id="input_raw_resume">
+            <div class="grid lg:grid-cols-2 gap-8">
+                
+                <div class="space-y-6">
+                    <div class="glass-card p-8 rounded-3xl shadow-xl border border-emerald-50">
+                        <h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-slate-800">👤 Candidate Details</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Job Applicant Name</label>
+                                <input type="text" name="Job Applicant Name" id="input_name" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:border-emerald-500" value="{{ form_data.get('Job Applicant Name', '') }}">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Age</label>
+                                    <input type="number" name="Age" id="input_age" class="w-full px-4 py-3 rounded-xl border border-slate-200" value="{{ form_data.get('Age', 22) }}">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Gender</label>
+                                    <select name="Gender" id="input_gender" class="w-full px-4 py-3 rounded-xl border border-slate-200">
+                                        <option value="Male" {{ 'selected' if form_data.get('Gender') == 'Male' else '' }}>Male</option>
+                                        <option value="Female" {{ 'selected' if form_data.get('Gender') == 'Female' else '' }}>Female</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Race</label>
+                                <input type="text" name="Race" id="input_race" class="w-full px-4 py-3 rounded-xl border border-slate-200" value="{{ form_data.get('Race', 'Mongoloid/Asian') }}">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Ethnicity</label>
+                                <input type="text" name="Ethnicity" id="input_ethnicity" class="w-full px-4 py-3 rounded-xl border border-slate-200" value="{{ form_data.get('Ethnicity', 'Vietnamese') }}">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Target Job Role</label>
+                                <input type="text" name="Job Roles" id="input_job_roles" class="w-full px-4 py-3 rounded-xl border border-slate-200" value="{{ form_data.get('Job Roles', '') }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="glass-card p-8 rounded-3xl shadow-xl border border-emerald-50">
+                        <h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-slate-800">📄 Resume & JD</h2>
+                        
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-sm font-semibold">Resume Content</label>
+                                <button type="button" id="upload-resume-btn" class="text-xs font-bold text-emerald-600 hover:underline">📎 Upload PDF</button>
+                                <input type="file" id="resume_pdf" accept=".pdf" class="hidden">
+                            </div>
+                            <textarea name="Resume" id="input_resume" rows="6" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none">{{ form_data.get('Resume', '') }}</textarea>
+                            <small id="resume-status" class="text-[10px] uppercase font-bold tracking-wider"></small>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-sm font-semibold">Job Description</label>
+                                <button type="button" id="upload-jd-btn" class="text-xs font-bold text-emerald-600 hover:underline">📎 Upload JD File</button>
+                                <input type="file" id="jd_file" accept=".pdf,.docx" class="hidden">
+                            </div>
+                            <textarea name="Job Description" id="input_jd" rows="6" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none">{{ form_data.get('Job Description', '') }}</textarea>
+                            <small id="jd-status" class="text-[10px] uppercase font-bold tracking-wider"></small>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-[#00A36C] text-white py-4 rounded-2xl font-extrabold text-xl hover:bg-[#008F5D] transition-all transform hover:scale-[1.02] shadow-xl shadow-emerald-200">
+                        Predict Suitability 🥥
+                    </button>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        // Copy phần Logic JavaScript từ file cũ của bạn vào đây
+        const resumeBtn = document.getElementById('upload-resume-btn');
+        const resumeInput = document.getElementById('resume_pdf');
+        const resumeStatus = document.getElementById('resume-status');
+        
+        // Cấu trúc các ID đã khớp với script cũ của bạn
+        const fields = {
+            name: document.getElementById('input_name'),
+            age: document.getElementById('input_age'),
+            gender: document.getElementById('input_gender'),
+            race: document.getElementById('input_race'),
+            ethnicity: document.getElementById('input_ethnicity'),
+            job_roles: document.getElementById('input_job_roles'),
+            resume: document.getElementById('input_resume')
+        };
+        const rawResumeInput = document.getElementById('input_raw_resume');
+
+        resumeBtn.addEventListener('click', () => resumeInput.click());
+
+        resumeInput.addEventListener('change', async function() {
+            if (!this.files.length) return;
+            resumeStatus.textContent = "Processing...Just take a rest and let Coconut do the magic!";
+            resumeStatus.className = "text-blue-500 font-bold";
+            
+            const formData = new FormData();
+            formData.append('resume_pdf', this.files[0]);
+
+            try {
+                const response = await fetch('/extract_resume', { method: 'POST', body: formData });
+                const result = await response.json();
+                if (result.success) {
+                    // Tự động điền thông tin
+                    Object.keys(fields).forEach(key => {
+                        if (result.data[key]) fields[key].value = result.data[key];
+                    });
+                    rawResumeInput.value = result.data.raw_resume || '';
+                    resumeStatus.textContent = "✓ Success";
+                    resumeStatus.className = "text-emerald-500 font-bold";
+                }
+            } catch (error) {
+                resumeStatus.textContent = "❌ Error";
+                resumeStatus.className = "text-red-500 font-bold";
+            } finally {
+                this.value = ""; 
+            }
+        });
+
+        // Tương tự cho JD...
+        const jdBtn = document.getElementById('upload-jd-btn');
+        const jdInput = document.getElementById('jd_file');
+        const jdStatus = document.getElementById('jd-status');
+
+        jdBtn.addEventListener('click', () => jdInput.click());
+        jdInput.addEventListener('change', async function() {
+            if (!this.files.length) return;
+            jdStatus.textContent = "Processing...";
+            jdStatus.className = "text-blue-500 font-bold";
+            const formData = new FormData();
+            formData.append('jd_file', this.files[0]);
+            try {
+                const response = await fetch('/extract_jd', { method: 'POST', body: formData });
+                const result = await response.json();
+                if (result.success) {
+                    document.getElementById('input_jd').value = result.jd_text;
+                    jdStatus.textContent = "✓ Success";
+                    jdStatus.className = "text-emerald-500 font-bold";
+
+                }
+            } catch (e) { 
+                jdStatus.textContent = "❌ Error"; jdStatus.className = "text-red-500 font-bold"; 
+            }  finally {
+                this.value = ""; 
+            }
+
+        });
+        document.getElementById('main-form').addEventListener('submit', function() {
+            const submitBtn = this.querySelector('button[type="submit"]');
+
+            // readonly cho text input và textarea — vẫn được gửi khi submit
+            this.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(el => {
+                el.readOnly = true;
+                el.classList.add('opacity-60', 'cursor-not-allowed', 'bg-slate-100');
+            });
+
+            // select không hỗ trợ readonly → pointer-events-none
+            this.querySelectorAll('select').forEach(el => {
+                el.classList.add('pointer-events-none', 'opacity-60');
+            });
+
+            // Disable các nút upload (type="button"), không ảnh hưởng form data
+            this.querySelectorAll('button[type="button"]').forEach(el => {
+                el.disabled = true;
+                el.classList.add('opacity-40', 'cursor-not-allowed');
+            });
+
+            // Nút submit: đổi giao diện, KHÔNG disabled để form vẫn gửi được
+            submitBtn.classList.remove('bg-[#00A36C]', 'hover:bg-[#008F5D]', 'hover:scale-[1.02]', 'shadow-emerald-200');
+            submitBtn.classList.add('bg-emerald-300', 'cursor-not-allowed', 'opacity-70', 'pointer-events-none');
+            submitBtn.textContent = '⏳ Predicting...';
+        });
+    </script>
+</body>
+</html>

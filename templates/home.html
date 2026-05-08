@@ -1,195 +1,117 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Job Suitability Predictor</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Coconut CV Checker | AI Resume & JD Matcher</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;800&display=swap" rel="stylesheet">
     <style>
-        body { background-color: #f8f9fa; }
-        .card { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        textarea { resize: vertical; }
+        .font-quicksand { font-family: 'Quicksand', sans-serif; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .gradient-text {
+            background: linear-gradient(90deg, #00A36C, #2DD4BF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
     </style>
 </head>
-<body>
-    <div class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <h1 class="text-center mb-4 text-primary">🥥 Job Applicant Suitability Predictor</h1>
-                <p class="text-center text-muted mb-5">Fill your information and your target job description</p>
+<body class="bg-[#F9FDFB] text-[#1D3139]">
 
-                <div class="card">
-                    <div class="card-body p-4">
-                        <form id="main-form" action="/predict" method="POST" enctype="multipart/form-data">
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-emerald-50">
+        <nav class="container mx-auto px-6 lg:px-12 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <a href="{{ url_for('home') }}" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
+                    <span class="text-2xl font-bold text-[#00A36C] font-quicksand tracking-tight">
+                        🥥 Coconut <span class="text-slate-700">CV Checker</span>
+                    </span>
+                </a>
+            </div>
+            <div class="hidden md:block ">
+                <span class="text-sm font-medium text-emerald-600 bg-emerald-50 px-4 py-2 rounded-full hover:bg-emerald-100 transition-colors cursor-default">
+                    Powered by a Coconut 
+                </span>
+            </div>
+        </nav>
+    </header>
 
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <h5 class="mb-3">Candidate Information</h5>
-                                    
-                                    <div class="mb-3">
-                                        <label class="form-label">Job Applicant Name</label>
-                                        <input type="text" name="Job Applicant Name" id="input_name" class="form-control" 
-                                            value="{{ form_data.get('Job Applicant Name', 'CocoNut') }}" placeholder="Candidate Name" required>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Age</label>
-                                        <input type="number" name="Age" id="input_age" class="form-control" 
-                                            value="{{ form_data.get('Age', 22) }}" min="18" max="70" required>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Gender</label>
-                                        <select name="Gender" id="input_gender" class="form-select">
-                                            <option value="Male" {{ 'selected' if form_data.get('Gender') == 'Male' else '' }}>Male</option>
-                                            <option value="Female"{{ 'selected' if form_data.get('Gender') == 'Female' else '' }}>Female</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Race</label>
-                                        <input type="text" name="Race" id="input_race" class="form-control" 
-                                        value="{{ form_data.get('Race', 'Mongoloid/Asian') }}"required>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Ethnicity</label>
-                                        <input type="text" name="Ethnicity" id="input_ethnicity" class="form-control" 
-                                            value="{{ form_data.get('Ethnicity', 'Vietnamese') }}" required>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Job Roles</label>
-                                        <input type="text" name="Job Roles" id="input_job_roles" class="form-control" 
-                                            value="{{ form_data.get('Job Roles', 'Fitness Coach') }}" required>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <h5 class="mb-3">Details</h5>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Your Resume (PDF)</label>
-                                        <button type="button" class="btn btn-outline-primary btn-sm" id="upload-pdf-btn">
-                                            📎 Upload PDF Resume
-                                        </button>
-                                        <input type="file" id="resume_pdf" accept=".pdf" style="display: none;">
-                                        <small class="text-muted d-block mt-1" id="upload-status"></small>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Your Resume (Text)</label>
-                                        <textarea name="Resume" id="input_resume" class="form-control" rows="8" required>{{ form_data.get('Resume', '').strip() }}
-                                        </textarea>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Your Target Job Description</label>
-                                        <textarea name="Job Description" id="input_jd" class="form-control" rows="6" required>{{ form_data.get('Job Description', '').strip() }}
-                                        </textarea>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="text-center mt-4">
-                                <button type="submit" class="btn btn-success btn-lg px-5">
-                                    Predict Suitability
-                                </button>
-                            </div>
-
-                        </form>
+    <main class="container mx-auto px-6 lg:px-12 py-6 lg:py-10">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            
+            <div class="flex flex-col gap-6 relative">
+                
+                <div class="flex items-center justify-between gap-4">
+                    <div class="inline-block w-fit px-4 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-sm font-bold uppercase tracking-wider">
+                        ML-Powered Matching Score 🥥
                     </div>
                 </div>
-                {% if prediction_text %}
-                <div class="card mt-4 border-success">
-                    <div class="card-body text-center">
-                        <h4 class="text-success">Predict Results</h4>
-                        <h2 class="display-5 fw-bold text-dark">{{ prediction_text }}</h2>
-                        <p class="text-muted">If the result doesn't please you, consider enhancing your skills :33.</p>
+                
+                <h1 class="text-5xl lg:text-6xl font-extrabold text-slate-900 leading-tight z-20">
+                    Are you a <span class="gradient-text">Perfect Match</span> for the job?
+                </h1>
+                
+                <p class="text-lg text-slate-600 leading-relaxed z-20">
+                    Don't leave your career to chance. Coconut AI analyzes the synergy between your <b>Resume</b> and the <b>Job Description</b> to calculate your matching percentage and bridge the gap.
+                </p>
+
+                <div class="flex flex-col gap-8 mt-4 z-20">
+                    <div class="flex flex-col sm:flex-row gap-4 ">
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <a href="{{ url_for('input_page') }}" class="bg-[#00A36C] text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-[#008F5D] transition-all transform hover:scale-105 shadow-xl shadow-emerald-200 inline-block text-center">
+                                Check Your CV
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-6 pt-8 border-t border-slate-100">
+                        <div>
+                            <p class="text-2xl font-extrabold text-slate-900 tracking-tight">88%</p>
+                            <p class="text-sm text-slate-500 font-medium">ROC Score</p>
+                        </div>
+                        <div class="w-px h-10 bg-slate-200"></div>
+                        <div>
+                            <p class="text-2xl font-extrabold text-slate-900 tracking-tight">10,000+</p>
+                            <p class="text-sm text-slate-500 font-medium">Records Analyzed</p>
+                        </div>
+                        <div class="w-px h-10 bg-slate-200"></div>
+                        <div class="flex flex-col">
+                            <div class="flex text-yellow-400 text-xs">
+                                ★★★★★
+                            </div>
+                            <p class="text-sm text-slate-500 font-medium tracking-tight">Trust Me Bro</p>
+                        </div>
                     </div>
                 </div>
-                {% endif %}
+                
+                <div class="absolute -right-24 -top-24 w-64 h-64 bg-emerald-50 rounded-full blur-3xl opacity-60 z-0"></div>
 
-                <div class="text-center mt-4">
-                    <small class="text-muted">Made for DATN</small>
+            </div>
+
+            <div class="relative group z-30 flex items-center justify-center">
+                
+                <div class="absolute -inset-4 bg-gradient-to-r from-emerald-100 to-teal-100 rounded-full blur-3xl opacity-70 group-hover:opacity-100 transition duration-1000"></div>
+
+                <div class="relative bg-white p-6 rounded-3xl border border-emerald-50 shadow-2xl transform group-hover:scale-105 transition-all duration-500">
+                    
+                    <img src="{{ url_for('static', filename='uncle-sam.jpg') }}" 
+                        alt="Uncle Sam I Want You" 
+                        class="h-96 md:h-[500px] object-contain mx-auto">
+                        
+                    <p class="text-center text-xs font-bold text-slate-400 mt-4 tracking-wider uppercase font-quicksand">
+                        We want you <span class="text-emerald-500"> Believe in Your self</span>
+                    </p>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        const uploadBtn = document.getElementById('upload-pdf-btn');
-        const fileInput = document.getElementById('resume_pdf');
-        const statusText = document.getElementById('upload-status');
+    <footer class="py-12 border-t border-slate-100">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-sm text-slate-400 font-medium tracking-wide">
+                &copy; 2026 COCONUT's DATN. FRESH CAREER SOLUTIONS as THE COCONUT WATER.
+            </p>
+        </div>
+    </footer>
 
-        // Các id của input để fill dữ liệu
-        const fields = {
-            name: document.getElementById('input_name'),
-            age: document.getElementById('input_age'),
-            gender: document.getElementById('input_gender'),
-            race: document.getElementById('input_race'),
-            ethnicity: document.getElementById('input_ethnicity'),
-            job_roles: document.getElementById('input_job_roles'),
-            resume: document.getElementById('input_resume'),
-            // job_description: không fill vì là target job
-        };
-
-        uploadBtn.addEventListener('click', () => fileInput.click());
-
-        fileInput.addEventListener('change', async function () {
-            if (!this.files.length) return;
-
-            const file = this.files[0];
-            if (file.type !== 'application/pdf') {
-                alert('Vui lòng chọn file PDF!');
-                return;
-            }
-
-            uploadBtn.disabled = true;
-            uploadBtn.innerHTML = 'Đang xử lý PDF...';
-            statusText.textContent = 'Đang gửi lên server...';
-            statusText.style.color = 'blue';
-
-            const formData = new FormData();
-            formData.append('resume_pdf', file);
-
-            try {
-                const response = await fetch('/extract_resume', {
-                    method: 'POST',
-                    body: formData
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    // === FILL DỮ LIỆU TỪ JSON VÀO FORM ===
-                    if (result.data.name) fields.name.value = result.data.name;
-                    if (result.data.age) fields.age.value = result.data.age;
-                    if (result.data.gender) fields.gender.value = result.data.gender;
-                    if (result.data.race) fields.race.value = result.data.race;
-                    if (result.data.ethnicity) fields.ethnicity.value = result.data.ethnicity;
-                    if (result.data.job_roles) fields.job_roles.value = result.data.job_roles;
-                    if (result.data.resume) fields.resume.value = result.data.resume;
-
-                    statusText.textContent = `✓ Đã xử lý thành công: ${file.name}`;
-                    statusText.style.color = 'green';
-                } else {
-                    alert('Lỗi: ' + (result.message || 'Không xác định'));
-                    statusText.textContent = '❌ Xử lý thất bại';
-                    statusText.style.color = 'red';
-                }
-            } catch (error) {
-                console.error(error);
-                alert('Lỗi kết nối với server');
-                statusText.textContent = '❌ Lỗi kết nối';
-                statusText.style.color = 'red';
-            }
-
-            // Reset nút
-            uploadBtn.disabled = false;
-            uploadBtn.innerHTML = '📎 Upload PDF Resume';
-        });
-    </script>
 </body>
 </html>
